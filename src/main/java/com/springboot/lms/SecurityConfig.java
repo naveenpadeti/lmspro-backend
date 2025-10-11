@@ -23,28 +23,26 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class SecurityConfig {
 
+    // Note: We are commenting out the fields that are no longer referenced after temporarily disabling security
+    // private static final Logger logger = LoggerFactory.getLogger(SecurityConfig.class);
+
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
+    // Note: Temporarily removing JwtFilter from parameters as we are disabling authentication
+    // SecurityFilterChain filterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf((csrf) -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/user/signup").permitAll()
-                        .requestMatchers("/api/author/register").permitAll() // Add this line
-                        .requestMatchers("/api/learner/add").permitAll()
-                        .requestMatchers("/api/author/add").permitAll()
-                        .requestMatchers("/api/course/getAll").permitAll()
-                        .requestMatchers("/api/user/token").authenticated()
-                        .requestMatchers("/api/user/details").authenticated()
-                        .requestMatchers("/api/course/getCoursesByAuthor").hasAuthority("AUTHOR")
-                        .requestMatchers("/api/module/add").hasAuthority("AUTHOR")
-                        .requestMatchers("/api/learner/getLearner").hasAuthority("LEARNER")
-                        .requestMatchers("/api/video/add/{moduleId}").hasAuthority("AUTHOR")
-                        .requestMatchers("/api/course/add").hasAnyAuthority("AUTHOR", "EXECUTIVE")
-                        .anyRequest().authenticated()
+                        // TEMPORARY FIX: PERMIT ALL REQUESTS FOR TESTING.
+                        // This allows the frontend to call the backend without authentication,
+                        // eliminating the authentication prompt and simplifying CORS debugging.
+                        .anyRequest().permitAll()
                 )
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .httpBasic(Customizer.withDefaults());
+                // Note: We are commenting out the filter addition and httpBasic settings
+                // because we have disabled authentication entirely above.
+                // .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                // .httpBasic(Customizer.withDefaults());
+        ;
         return http.build();
     }
 
